@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G6 Capturing Data Quiz</title>
+<style>
+  :root{
+    --bg:#1a1035; --card:#ffffff; --ink:#1f2340; --muted:#6b7280;
+    --purple:#7c3aed; --purple2:#a78bfa; --green:#16a34a; --red:#dc2626;
+    --yellow:#f59e0b; --blue:#2563eb; --teal:#0d9488; --pink:#db2777;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at 20% 10%,#3b1d7a 0%,#1a1035 45%,#120b26 100%);color:#fff;min-height:100vh;}
+  .wrap{max-width:980px;margin:0 auto;padding:16px;}
+  .brand{display:flex;align-items:center;gap:12px;justify-content:center;margin:10px 0 6px;}
+  .brand h1{margin:0;font-size:clamp(22px,4vw,36px);line-height:1.1}
+  .brand .sub{color:#d8ccff;font-size:14px}
+  .card{background:var(--card);color:var(--ink);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:24px;margin:16px 0;overflow:hidden;}
+  .center{text-align:center}
+  .btn{border:0;border-radius:14px;padding:14px 22px;font-size:18px;font-weight:700;cursor:pointer;transition:transform .08s ease, filter .15s ease, box-shadow .15s ease;}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.03)}
+  .btn:active{transform:translateY(0)}
+  .btn-primary{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;box-shadow:0 8px 20px rgba(124,58,237,.35);}
+  .btn-secondary{background:#eef2ff;color:#4338ca;}
+  .btn-ghost{background:transparent;color:#7c3aed;border:2px solid #c4b5fd}
+  input[type=text]{width:min(420px,100%);padding:14px 16px;border-radius:12px;border:2px solid #d8ccff;font-size:18px;outline:none;}
+  input[type=text]:focus{border-color:#7c3aed;box-shadow:0 0 0 4px rgba(124,58,237,.12)}
+  .muted{color:var(--muted)}
+  .hidden{display:none !important}
+  /* HUD */
+  .hud{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+  .pill{background:#2a1f52;color:#fff;padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+  .pill .dot{width:10px;height:10px;border-radius:50%;background:#a78bfa}
+  .progress{width:100%;height:12px;background:#e9e2ff;border-radius:999px;overflow:hidden;margin:10px 0 4px}
+  .progress .bar{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#84cc16);transition:width .35s ease}
+  .toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#5b5f7a;font-weight:700;font-size:14px;margin-bottom:8px}
+  /* Question */
+  .q-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .tag{padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.2px}
+  .tag-topic{background:#ede9fe;color:#6d28d9}
+  .tag-points{background:#fef3c7;color:#b45309}
+  .q-text{font-size:clamp(20px,3vw,30px);font-weight:800;line-height:1.25;margin:8px 0 10px}
+  .q-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:center}
+  @media (max-width:800px){.q-layout{grid-template-columns:1fr;}}
+  .graphic{background:linear-gradient(180deg,#f8f6ff,#eef2ff);border:2px solid #e9e2ff;border-radius:16px;padding:10px;min-height:220px;display:flex;align-items:center;justify-content:center}
+  .graphic svg{width:100%;max-width:420px;height:auto;display:block}
+  .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  @media (max-width:700px){.answers{grid-template-columns:1fr;}}
+  .ans{border:0;border-radius:16px;padding:16px 16px;min-height:72px;text-align:left;font-size:18px;font-weight:700;color:#fff;cursor:pointer;position:relative;box-shadow:0 8px 0 rgba(0,0,0,.12);transition:transform .06s, filter .15s, opacity .15s;}
+  .ans:hover{transform:translateY(-2px);filter:brightness(1.04)}
+  .ans:active{transform:translateY(1px)}
+  .ans[disabled]{cursor:not-allowed;opacity:.75;transform:none}
+  .ans .shape{position:absolute;right:14px;top:50%;transform:translateY(-50%);opacity:.35;font-size:28px;font-weight:900}
+  .a0{background:#e11d48}.a1{background:#2563eb}.a2{background:#d97706}.a3{background:#059669}
+  .ans.correct{outline:5px solid #22c55e;filter:none;opacity:1 !important}
+  .ans.wrong{outline:5px solid #ef4444;opacity:.65 !important}
+  .ans.dim{opacity:.45}
+  .feedback{margin-top:16px;padding:14px 16px;border-radius:14px;font-size:16px;line-height:1.45;display:none}
+  .feedback.show{display:block}
+  .feedback.good{background:#ecfdf5;color:#166534;border:2px solid #86efac}
+  .feedback.bad{background:#fef2f2;color:#991b1b;border:2px solid #fca5a5}
+  .feedback .title{font-weight:900;margin-bottom:4px;font-size:18px}
+  .next-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+  .explain{color:#4b5563;font-size:14px}
+  /* Start */
+  .hero{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+  @media (max-width:800px){.hero{grid-template-columns:1fr;}}
+  .big{font-size:clamp(26px,4vw,44px);font-weight:900;line-height:1.1;margin:0 0 10px;color:#2e1065}
+  .lead{font-size:18px;color:#4b5563;margin:0 0 18px}
+  .bullets{margin:0;padding-left:20px;color:#4b5563}
+  .bullets li{margin:8px 0}
+  .name-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+  /* Result */
+  .score-big{font-size:56px;font-weight:900;color:#6d28d9;margin:6px 0}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+  @media (max-width:700px){.stats{grid-template-columns:1fr;}}
+  .stat{background:#f5f3ff;border:2px solid #e9d5ff;border-radius:16px;padding:16px;text-align:center}
+  .stat .num{font-size:30px;font-weight:900;color:#4c1d95}
+  .stat .lbl{color:#6b7280;font-weight:700;font-size:13px;margin-top:4px}
+  .review{margin-top:18px}
+  .review-item{border-top:1px solid #e5e7eb;padding:12px 0}
+  .review-item .q{font-weight:800;margin-bottom:4px}
+  .review-item .a{font-size:14px}
+  .ok{color:#15803d;font-weight:700}.no{color:#b91c1c;font-weight:700}
+  .mini{font-size:12px;color:#6b7280}
+  .footer-note{text-align:center;color:#c4b5fd;font-size:12px;margin:10px 0 24px}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:99}
+  .confetti i{position:absolute;top:-10px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+</style>
+</head>
+<body>
+<div class="confetti" id="confetti"></div>
+<div class="wrap">
+  <div class="brand">
+    <svg width="54" height="54" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs>
+      <rect x="6" y="8" width="52" height="40" rx="10" fill="url(#g1)"/>
+      <rect x="12" y="14" width="40" height="28" rx="5" fill="#1f1147"/>
+      <rect x="18" y="20" width="10" height="7" rx="2" fill="#34d399"/>
+      <rect x="30" y="20" width="16" height="3" rx="1.5" fill="#c4b5fd"/>
+      <rect x="30" y="26" width="12" height="3" rx="1.5" fill="#8b5cf6"/>
+      <rect x="18" y="31" width="28" height="7" rx="2" fill="#f59e0b"/>
+      <rect x="26" y="50" width="12" height="4" rx="2" fill="#a78bfa"/>
+    </svg>
+    <div>
+      <h1>G6 Data Quest</h1>
+      <div class="sub">Unit 2: Managing Data (2.1 Capturing Data)</div>
+    </div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div class="card" id="screen-start">
+    <div class="hero">
+      <div>
+        <p style="margin:0 0 8px;font-weight:800;color:#7c3aed;letter-spacing:.5px">QUIZIZZ-STYLE PRACTICE</p>
+        <h2 class="big">Ready to become a Data Detective? 🕵️</h2>
+        <p class="lead">Test your skills on data, information, databases, forms, records, fields, and data types.</p>
+        <ul class="bullets">
+          <li>43 questions • instant feedback • points & streak bonus</li>
+          <li>Topics: 6MD.01, 6MD.02</li>
+          <li>Read each question carefully and choose the best answer.</li>
+        </ul>
+        <div class="name-row">
+          <input type="text" id="playerName" placeholder="Type your name..." maxlength="30" />
+          <button class="btn btn-primary" id="btnStart">Start Quiz</button>
+        </div>
+        <p class="mini" style="margin-top:10px">Tip: You can play on a phone or laptop. Works offline.</p>
+      </div>
+      <div class="graphic" aria-hidden="true">
+        <svg viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ede9fe"/><stop offset="100%" stop-color="#dbeafe"/></linearGradient>
+          </defs>
+          <rect x="0" y="0" width="420" height="320" rx="18" fill="url(#sky)"/>
+          <!-- paper database -->
+          <g transform="translate(25,70)">
+            <rect x="0" y="18" width="120" height="150" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+            <rect x="12" y="0" width="120" height="150" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="3"/>
+            <line x1="30" y1="35" x2="110" y2="35" stroke="#f59e0b" stroke-width="3"/>
+            <line x1="30" y1="55" x2="110" y2="55" stroke="#fcd34d" stroke-width="3"/>
+            <line x1="30" y1="75" x2="95" y2="75" stroke="#fcd34d" stroke-width="3"/>
+            <line x1="30" y1="95" x2="105" y2="95" stroke="#fcd34d" stroke-width="3"/>
+            <text x="36" y="125" font-size="16" font-weight="700" fill="#b45309">PAPER</text>
+          </g>
+          <!-- arrow -->
+          <g fill="#7c3aed"><polygon points="185,145 215,145 215,135 235,155 215,175 215,165 185,165"/><polygon points="235,145 205,145 205,135 185,155 205,175 205,165 235,165" opacity=".25"/></g>
+          <!-- digital database -->
+          <g transform="translate(245,55)">
+            <rect x="10" y="10" width="140" height="100" rx="10" fill="#1e1b4b" stroke="#6366f1" stroke-width="3"/>
+            <rect x="18" y="18" width="124" height="84" rx="6" fill="#312e81"/>
+            <rect x="28" y="30" width="46" height="24" rx="4" fill="#22c55e"/>
+            <rect x="80" y="30" width="52" height="6" rx="3" fill="#a78bfa"/>
+            <rect x="80" y="42" width="40" height="6" rx="3" fill="#818cf8"/>
+            <rect x="28" y="62" width="104" height="30" rx="4" fill="#4338ca"/>
+            <text x="40" y="82" font-size="13" font-weight="700" fill="#e0e7ff">1010 DATA</text>
+            <rect x="55" y="114" width="50" height="10" rx="3" fill="#6366f1"/>
+            <rect x="35" y="124" width="90" height="8" rx="4" fill="#818cf8"/>
+            <text x="52" y="155" font-size="16" font-weight="700" fill="#4338ca">DIGITAL</text>
+          </g>
+          <!-- magnifier -->
+          <g transform="translate(170,200)">
+            <circle cx="35" cy="35" r="28" fill="#fff" stroke="#7c3aed" stroke-width="5"/>
+            <circle cx="35" cy="35" r="20" fill="#ede9fe"/>
+            <line x1="56" y1="56" x2="82" y2="82" stroke="#7c3aed" stroke-width="8" stroke-linecap="round"/>
+            <text x="23" y="42" font-size="22" font-weight="800" fill="#7c3aed">?</text>
+          </g>
+          <text x="210" y="300" text-anchor="middle" font-size="15" font-weight="700" fill="#6d28d9">Find, sort, and understand data!</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <!-- QUIZ SCREEN -->
+  <div id="screen-quiz" class="hidden">
+    <div class="hud">
+      <div class="pill"><span class="dot"></span><span id="hudName">Player</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="pill">⭐ Score: <span id="hudScore">0</span></div>
+        <div class="pill">🔥 Streak: <span id="hudStreak">0</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toprow">
+        <span id="qCount">Question 1 / 30</span>
+        <span id="qPointsLabel">100 points</span>
+      </div>
+      <div class="progress"><div class="bar" id="progressBar"></div></div>
+
+      <div class="q-meta">
+        <span class="tag tag-topic" id="qTopic">Topic</span>
+        <span class="tag tag-points" id="qObj">6MD</span>
+      </div>
+
+      <div class="q-layout">
+        <div>
+          <div class="q-text" id="qText"></div>
+          <div class="explain" id="qHint"></div>
+        </div>
+        <div class="graphic" id="qGraphic"></div>
+      </div>
+
+      <div class="answers" id="answers"></div>
+
+      <div class="feedback" id="feedback">
+        <div class="title" id="fbTitle"></div>
+        <div id="fbText"></div>
+      </div>
+
+      <div class="next-row">
+        <div class="mini" id="qWhy"></div>
+        <button class="btn btn-primary hidden" id="btnNext">Next Question →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="card hidden" id="screen-result">
+    <div class="center">
+      <p style="margin:0;font-weight:800;color:#7c3aed;letter-spacing:.5px">QUIZ COMPLETE!</p>
+      <h2 class="big" style="margin:6px 0">Great work, <span id="resName">Student</span>! 🎉</h2>
+      <div class="score-big"><span id="resScore">0</span> pts</div>
+      <p class="muted" id="resMsg"></p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="resCorrect">0</div><div class="lbl">Correct</div></div>
+      <div class="stat"><div class="num" id="resWrong">0</div><div class="lbl">Incorrect</div></div>
+      <div class="stat"><div class="num" id="resPercent">0%</div><div class="lbl">Accuracy</div></div>
+    </div>
+    <div class="center" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" id="btnRetry">Play Again</button>
+      <button class="btn btn-secondary" id="btnReview">Show Review</button>
+    </div>
+    <div class="review hidden" id="reviewBox"></div>
+  </div>
+
+  <div class="footer-note">G6 Computing • Unit 2 Managing Data • 2.1 Capturing Data • Cambridge Primary (6MD.01-6MD.02)</div>
+</div>
+<script>
+/* ---------- SVG GRAPHICS ---------- */
+const SVG = {
+data: `
+<svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="360" height="260" rx="16" fill="#f5f3ff"/>
+  <text x="180" y="34" text-anchor="middle" font-size="20" font-weight="800" fill="#5b21b6">Data = no meaning (yet!)</text>
+  <g transform="translate(30,60)">
+    <rect x="0" y="0" width="90" height="90" rx="16" fill="#fff" stroke="#c4b5fd" stroke-width="3"/>
+    <text x="45" y="58" text-anchor="middle" font-size="42" font-weight="900" fill="#7c3aed">28</text>
+  </g>
+  <g transform="translate(135,60)">
+    <rect x="0" y="0" width="90" height="90" rx="16" fill="#fff" stroke="#f9a8d4" stroke-width="3"/>
+    <text x="45" y="58" text-anchor="middle" font-size="36" font-weight="900" fill="#db2777">red</text>
+  </g>
+  <g transform="translate(240,60)">
+    <rect x="0" y="0" width="90" height="90" rx="16" fill="#fff" stroke="#93c5fd" stroke-width="3"/>
+    <text x="45" y="56" text-anchor="middle" font-size="26" font-weight="900" fill="#2563eb">12 pm</text>
+  </g>
+  <text x="75" y="175" text-anchor="middle" font-size="34">❓</text>
+  <text x="180" y="175" text-anchor="middle" font-size="34">❓</text>
+  <text x="285" y="175" text-anchor="middle" font-size="34">❓</text>
+  <text x="180" y="225" text-anchor="middle" font-size="16" fill="#6b7280">Just numbers / words / images alone</text>
+  <text x="180" y="245" text-anchor="middle" font-size="16" fill="#6b7280">We don't know what they mean yet.</text>
+</svg>`,
+info: `
+<svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="360" height="260" rx="16" fill="#ecfdf5"/>
+  <text x="180" y="34" text-anchor="middle" font-size="20" font-weight="800" fill="#166534">Information = data with meaning</text>
+  <g transform="translate(20,60)">
+    <rect x="0" y="0" width="150" height="70" rx="14" fill="#fff" stroke="#86efac" stroke-width="3"/>
+    <text x="75" y="28" text-anchor="middle" font-size="15" fill="#6b7280">Favourite colour:</text>
+    <text x="75" y="54" text-anchor="middle" font-size="26" font-weight="900" fill="#16a34a">green</text>
+  </g>
+  <g transform="translate(190,60)">
+    <rect x="0" y="0" width="150" height="70" rx="14" fill="#fff" stroke="#86efac" stroke-width="3"/>
+    <text x="75" y="28" text-anchor="middle" font-size="15" fill="#6b7280">Age:</text>
+    <text x="75" y="54" text-anchor="middle" font-size="26" font-weight="900" fill="#16a34a">9 years old</text>
+  </g>
+  <g transform="translate(95,150)">
+    <rect x="0" y="0" width="170" height="60" rx="14" fill="#fff" stroke="#86efac" stroke-width="3"/>
+    <text x="85" y="38" text-anchor="middle" font-size="20" font-weight="800" fill="#166534">28 cars at noon</text>
+  </g>
+  <text x="180" y="240" text-anchor="middle" font-size="15" fill="#166534">Context + label = we understand it! ✅</text>
+</svg>`,
+paper: `
+<svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="360" height="260" rx="16" fill="#fff7ed"/>
+  <text x="180" y="34" text-anchor="middle" font-size="20" font-weight="800" fill="#9a3412">Paper-based database</text>
+  <g transform="translate(60,55)">
+    <rect x="0" y="20" width="110" height="140" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="3"/>
+    <rect x="15" y="10" width="110" height="140" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+    <rect x="30" y="0" width="110" height="140" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="3"/>
+    <line x1="45" y1="30" x2="125" y2="30" stroke="#f59e0b" stroke-width="3"/>
+    <line x1="45" y1="50" x2="120" y2="50" stroke="#fcd34d" stroke-width="2"/>
+    <line x1="45" y1="65" x2="115" y2="65" stroke="#fcd34d" stroke-width="2"/>
+    <line x1="45" y1="80" x2="120" y2="80" stroke="#fcd34d" stroke-width="2"/>
+    <line x1="45" y1="95" x2="100" y2="95" stroke="#fcd34d" stroke-width="2"/>
+    <text x="85" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">RECORDS</text>
+  </g>
+  <g transform="translate(210,80)">
+    <text x="0" y="0" font-size="16" fill="#166534">✅ No electricity</text>
+    <text x="0" y="30" font-size="16" fill="#166534">✅ Easy to carry</text>
+    <text x="0" y="60" font-size="16" fill="#b91c1c">❌ Can be damaged</text>
+    <text x="0" y="90" font-size="16" fill="#b91c1c">❌ Needs space</text>
+  </g>
+</svg>`,
+digital: `
+<svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="360" height="260" rx="16" fill="#eff6ff"/>
+  <text x="180" y="34" text-anchor="middle" font-size="20" font-weight="800" fill="#1e40af">Digital database</text>
+  <g transform="translate(35,60)">
+    <rect x="10" y="0" width="170" height="120" rx="10" fill="#1e1b4b" stroke="#6366f1" stroke-width="3"/>
+    <rect x="18" y="8" width="154" height="104" rx="6" fill="#312e81"/>
+    <rect x="28" y="20" width="134" height="18" rx="4" fill="#6366f1"/>
+    <text x="40" y="33" font-size="10" font-weight="700" fill="#fff">NAME    AGE   PET</text>
+    <rect x="28" y="44" width="134" height="16" rx="3" fill="#4338ca"/>
+    <text x="40" y="56" font-size="10" fill="#e0e7ff">Arun     8     2</text>
+    <rect x="28" y="64" width="134" height="16" rx="3" fill="#3730a3"/>
+    <text x="40" y="76" font-size="10" fill="#e0e7ff">Zara     9     1</text>
+    <rect x="28" y="84" width="134" height="16" rx="3" fill="#4338ca"/>
+    <text x="40" y="96" font-size="10" fill="#e0e7ff">Sofia    7     3</text>
+    <rect x="70" y="124" width="50" height="10" rx="3" fill="#6366f1"/>
+    <rect x="50" y="134" width="90" height="8" rx="4" fill="#818cf8"/>
+  </g>
+  <g transform="translate(230,75)">
+    <text x="0" y="0" font-size="15" fill="#166534">✅ Stores lots</text>
+    <text x="0" y="28" font-size="15" fill="#166534">✅ Easy to copy</text>
+    <text x="0" y="56" font-size="15" fill="#166534">✅ Easy to search</text>
+    <text x="0" y="84" font-size="15" fill="#b91c1c">❌ Needs power</text>
+  </g>
+</svg>`,
+form: `
+<svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="360" height="260" rx="16" fill="#fdf2f8"/>
+  <text x="180" y="34" text-anchor="middle" font-size="20" font-weight="800" fill="#9d174d">A Form collects data</text>
+  <g transform="translate(95,50)">
+    <rect x="0" y="0" width="170" height="190" rx="10" fill="#fff" stroke="#f9a8d4" stroke-width="3"/>
+    <rect x="0" y="0" width="170" height="36" rx="10" fill="#ec4899"/>
+    <rect x="0" y="20" width="170" height="16" fill="#ec4899"/>
+    <text x="85" y="24" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">STUDENT SURVEY</text>
+    <text x="14" y="60" font-size="12" fill="#6b7280">Name:</text>
+    <rect x="14" y="66" width="140" height="20" rx="4" fill="#fdf2f8" stroke="#fbcfe8"/>
+    <text x="14" y="104" font-size="12" fill="#6b7280">Favourite sport:</text>
+    <rect x="14" y="110" width="14" height="14" rx="3" fill="#fff" stroke="#f9a8d4"/><text x="34" y="122" font-size="12" fill="#374151">Football</text>
+    <rect x="90" y="110" width="14" height="14" rx="3" fill="#fff" stroke="#f9a8d4"/><text x="110" y="122" font-size="12" fill="#374151">Futsal</text>
+    <rect x="14" y="132" width="14" height="14" rx="3" fill="#fff" stroke="#f9a8d4"/><text x="34" y="144" font-size="12" fill="#374151">Swimming</text>
+    <rect x="55" y="158" width="60" height="22" rx="6" fill="#ec4899"/>
+    <text x="85" y="173" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">SUBMIT</text>
+  </g>
+</svg>`,
+table: `
+<svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="360" height="260" rx="16" fill="#f0fdf4"/>
+  <text x="180" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#166534">Data table: Record, Field, Data</text>
+  <g transform="translate(20,45)">
+    <!-- headers -->
+    <rect x="0" y="0" width="320" height="34" rx="6" fill="#166534"/>
+    <text x="40" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">Animal</text>
+    <text x="130" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">Height</text>
+    <text x="210" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">Weight</text>
+    <text x="285" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">Charm</text>
+    <!-- row 1 highlight (record) -->
+    <rect x="0" y="38" width="320" height="34" rx="4" fill="#bbf7d0" stroke="#22c55e" stroke-width="2"/>
+    <text x="40" y="60" text-anchor="middle" font-size="13" fill="#14532d">elephant</text>
+    <text x="130" y="60" text-anchor="middle" font-size="13" fill="#14532d">2.8 m</text>
+    <text x="210" y="60" text-anchor="middle" font-size="13" fill="#14532d">4000 kg</text>
+    <text x="285" y="60" text-anchor="middle" font-size="13" fill="#14532d">8</text>
+    <!-- row 2 -->
+    <rect x="0" y="76" width="320" height="34" rx="4" fill="#fff"/>
+    <text x="40" y="98" text-anchor="middle" font-size="13" fill="#374151">giraffe</text>
+    <text x="130" y="98" text-anchor="middle" font-size="13" fill="#374151">5 m</text>
+    <text x="210" y="98" text-anchor="middle" font-size="13" fill="#374151">700 kg</text>
+    <text x="285" y="98" text-anchor="middle" font-size="13" fill="#374151">6</text>
+    <!-- row 3 -->
+    <rect x="0" y="114" width="320" height="34" rx="4" fill="#f0fdf4"/>
+    <text x="40" y="136" text-anchor="middle" font-size="13" fill="#374151">monkey</text>
+    <text x="130" y="136" text-anchor="middle" font-size="13" fill="#374151">1 m</text>
+    <text x="210" y="136" text-anchor="middle" font-size="13" fill="#374151">35 kg</text>
+    <text x="285" y="136" text-anchor="middle" font-size="13" fill="#374151">10</text>
+    <!-- field highlight (weight column) -->
+    <rect x="170" y="0" width="80" height="152" rx="4" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4"/>
+    <!-- arrows/labels -->
+    <text x="95" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#16a34a">← one RECORD (row)</text>
+    <text x="245" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#d97706">↑ one FIELD (column)</text>
+    <circle cx="210" cy="93" r="16" fill="none" stroke="#ef4444" stroke-width="2"/>
+    <text x="270" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#ef4444">one DATA value ↖</text>
+  </g>
+</svg>`,
+types: `
+<svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="360" height="260" rx="16" fill="#fefce8"/>
+  <text x="180" y="34" text-anchor="middle" font-size="20" font-weight="800" fill="#854d0e">Data Types</text>
+  <g transform="translate(18,55)">
+    <rect x="0" y="0" width="100" height="130" rx="14" fill="#fff" stroke="#60a5fa" stroke-width="3"/>
+    <text x="50" y="30" text-anchor="middle" font-size="16" font-weight="900" fill="#2563eb">TEXT</text>
+    <text x="50" y="60" text-anchor="middle" font-size="28">🔤</text>
+    <text x="50" y="90" text-anchor="middle" font-size="12" fill="#374151">"Arun"</text>
+    <text x="50" y="110" text-anchor="middle" font-size="12" fill="#374151">"blue"</text>
+  </g>
+  <g transform="translate(130,55)">
+    <rect x="0" y="0" width="100" height="130" rx="14" fill="#fff" stroke="#34d399" stroke-width="3"/>
+    <text x="50" y="30" text-anchor="middle" font-size="16" font-weight="900" fill="#059669">NUMBER</text>
+    <text x="50" y="60" text-anchor="middle" font-size="28">🔢</text>
+    <text x="50" y="90" text-anchor="middle" font-size="12" fill="#374151">8</text>
+    <text x="50" y="110" text-anchor="middle" font-size="12" fill="#374151">130 cm</text>
+  </g>
+  <g transform="translate(242,55)">
+    <rect x="0" y="0" width="100" height="130" rx="14" fill="#fff" stroke="#f472b6" stroke-width="3"/>
+    <text x="50" y="30" text-anchor="middle" font-size="15" font-weight="900" fill="#db2777">BOOLEAN</text>
+    <text x="50" y="60" text-anchor="middle" font-size="28">✅❌</text>
+    <text x="50" y="90" text-anchor="middle" font-size="12" fill="#374151">yes / no</text>
+    <text x="50" y="110" text-anchor="middle" font-size="12" fill="#374151">true / false</text>
+  </g>
+  <text x="180" y="225" text-anchor="middle" font-size="14" fill="#713f12">Each field holds ONE kind of data.</text>
+</svg>`,
+search: `
+<svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="360" height="260" rx="16" fill="#eef2ff"/>
+  <text x="180" y="34" text-anchor="middle" font-size="20" font-weight="800" fill="#3730a3">Organised data is easy to search</text>
+  <g transform="translate(60,60)">
+    <rect x="0" y="0" width="240" height="44" rx="22" fill="#fff" stroke="#818cf8" stroke-width="3"/>
+    <circle cx="28" cy="22" r="10" fill="none" stroke="#6366f1" stroke-width="3"/>
+    <line x1="35" y1="30" x2="44" y2="38" stroke="#6366f1" stroke-width="3" stroke-linecap="round"/>
+    <text x="60" y="28" font-size="16" fill="#6b7280">Find: "monkey"</text>
+  </g>
+  <g transform="translate(50,130)">
+    <rect x="0" y="0" width="260" height="90" rx="10" fill="#fff" stroke="#c7d2fe" stroke-width="2"/>
+    <rect x="0" y="0" width="260" height="28" rx="10" fill="#6366f1"/>
+    <rect x="0" y="14" width="260" height="14" fill="#6366f1"/>
+    <text x="20" y="19" font-size="12" font-weight="700" fill="#fff">Animal</text><text x="110" y="19" font-size="12" font-weight="700" fill="#fff">Weight</text><text x="190" y="19" font-size="12" font-weight="700" fill="#fff">Charm</text>
+    <rect x="4" y="60" width="252" height="24" rx="4" fill="#dbeafe"/>
+    <text x="20" y="50" font-size="12" fill="#374151">giraffe</text><text x="110" y="50" font-size="12" fill="#374151">700 kg</text><text x="190" y="50" font-size="12" fill="#374151">6</text>
+    <text x="20" y="77" font-size="12" font-weight="700" fill="#1d4ed8">monkey</text><text x="110" y="77" font-size="12" font-weight="700" fill="#1d4ed8">35 kg</text><text x="190" y="77" font-size="12" font-weight="700" fill="#1d4ed8">10</text>
+  </g>
+</svg>`
+};
+const QUESTIONS = [
+{"topic":"A. Vocabulary","obj":"6MD.01","points":100,"graphic":null,"q":"Colors, film genres and animal types are examples of ______ data.","options":["discrete","categorical","continuous","trend"],"answer":1,"explain":"Correct answer: categorical."},
+{"topic":"A. Vocabulary","obj":"6MD.01","points":100,"graphic":null,"q":"Temperature, height and time taken to run 100 m are examples of ______ data.","options":["categorical","discrete","continuous","statistical"],"answer":2,"explain":"Correct answer: continuous."},
+{"topic":"A. Vocabulary","obj":"6MD.01","points":100,"graphic":null,"q":"A ______ is a pattern found in data.","options":["form","database","trend","spreadsheet"],"answer":2,"explain":"Correct answer: trend."},
+{"topic":"A. Vocabulary","obj":"6MD.01","points":100,"graphic":null,"q":"When we collect data as part of an investigation, we call it ______ data, because it captures a snapshot of a situation in time.","options":["discrete","categorical","capturing","trend"],"answer":2,"explain":"Correct answer: capturing."},
+{"topic":"A. Vocabulary","obj":"6MD.01","points":100,"graphic":null,"q":"Shoe size and the number of people in your house are examples of ______ data.","options":["continuous","discrete","categorical","trend"],"answer":1,"explain":"Correct answer: discrete."},
+{"topic":"A. Vocabulary","obj":"6MD.01","points":100,"graphic":null,"q":"A ______ records data automatically from a sensor, with no human input.","options":["spreadsheet","database","form","data logger"],"answer":3,"explain":"Correct answer: data logger."},
+{"topic":"A. Vocabulary","obj":"6MD.01","points":100,"graphic":null,"q":"A ______ is a set of questions, digital or paper, used to collect data.","options":["database","form","trend","spreadsheet"],"answer":1,"explain":"Correct answer: form."},
+{"topic":"A. Vocabulary","obj":"6MD.02","points":100,"graphic":null,"q":"Collecting data to find the answer to a specific question is called a ______ investigation.","options":["continuous","discrete","statistical","categorical"],"answer":2,"explain":"Correct answer: statistical."},
+{"topic":"A. Vocabulary","obj":"6MD.02","points":100,"graphic":null,"q":"A ______ stores collections of information so records can be searched and added to.","options":["form","spreadsheet","data logger","database"],"answer":3,"explain":"Correct answer: database."},
+{"topic":"A. Vocabulary","obj":"6MD.01","points":100,"graphic":null,"q":"A ______ keeps track of data in cells so it can be sorted, calculated and charted.","options":["database","word processor","form","spreadsheet"],"answer":3,"explain":"Correct answer: spreadsheet."},
+{"topic":"B1. Matching: Steps of a Capturing Data Investigation","obj":"6MD.02","points":100,"graphic":null,"q":"Step 1 is <b>Ask a question</b>. What do you do in this step?","options":["Decide what data you need, from whom, how often and where","Write a clear question that you want the data to answer","Keep the data in a tool that can sort and search it later","Collect the data using your form, tool or data logger"],"answer":1,"explain":"Correct answer: Write a clear question that you want the data to answer."},
+{"topic":"B1. Matching: Steps of a Capturing Data Investigation","obj":"6MD.01","points":100,"graphic":null,"q":"Step 2 is <b>Choose your tools</b>. What do you do in this step?","options":["Write a clear question that you want the data to answer","Keep the data in a tool that can sort and search it later","Decide which computing tools you will use: data logger, spreadsheet, database, form","Collect the data using your form, tool or data logger"],"answer":2,"explain":"Correct answer: Decide which computing tools you will use: data logger, spreadsheet, database, form."},
+{"topic":"B1. Matching: Steps of a Capturing Data Investigation","obj":"6MD.02","points":100,"graphic":null,"q":"Step 3 is <b>Plan the investigation</b>. What do you do in this step?","options":["Collect the data using your form, tool or data logger","Decide what data you need, from whom, how often and where","Keep the data in a tool that can sort and search it later","Use the data you collected - do NOT guess!"],"answer":1,"explain":"Correct answer: Decide what data you need, from whom, how often and where."},
+{"topic":"B1. Matching: Steps of a Capturing Data Investigation","obj":"6MD.01","points":100,"graphic":null,"q":"Step 4 is <b>Capture the data</b>. What do you do in this step?","options":["Write a clear question that you want the data to answer","Use the data you collected - do NOT guess!","Keep the data in a tool that can sort and search it later","Collect the data using your form, tool or data logger"],"answer":3,"explain":"Correct answer: Collect the data using your form, tool or data logger."},
+{"topic":"B1. Matching: Steps of a Capturing Data Investigation","obj":"6MD.01","points":100,"graphic":null,"q":"Step 5 is <b>Store and organise</b>. What do you do in this step?","options":["Decide which computing tools you will use: data logger, spreadsheet, database, form","Keep the data in a tool that can sort and search it later","Write a clear question that you want the data to answer","Decide what data you need, from whom, how often and where"],"answer":1,"explain":"Correct answer: Keep the data in a tool that can sort and search it later."},
+{"topic":"B1. Matching: Steps of a Capturing Data Investigation","obj":"6MD.02","points":100,"graphic":null,"q":"Step 6 is <b>Answer the question</b>. What do you do in this step?","options":["Use the data you collected - do NOT guess!","Keep the data in a tool that can sort and search it later","Decide what data you need, from whom, how often and where","Decide which computing tools you will use: data logger, spreadsheet, database, form"],"answer":0,"explain":"Correct answer: Use the data you collected - do NOT guess!."},
+{"topic":"B2. Matching: Data Types and Key Terms","obj":"6MD.01","points":100,"graphic":null,"q":"Which definition matches <b>capturing data</b>?","options":["A pattern found in data","Collecting data that captures a snapshot of a situation in time","Numerical data that can have any value within a range (e.g. temperature)","Data that can be grouped into categories, often words"],"answer":1,"explain":"Correct answer: Collecting data that captures a snapshot of a situation in time."},
+{"topic":"B2. Matching: Data Types and Key Terms","obj":"6MD.01","points":100,"graphic":"<svg viewBox='0 0 320 90' xmlns='http://www.w3.org/2000/svg' style='max-width:320px;width:100%;border-radius:12px;background:#f8fafc'><text x='160' y='20' text-anchor='middle' font-size='11' font-family='Arial' fill='#334155'>Discrete data = whole numbers (counted)</text><text x='70' y='65' text-anchor='middle' font-size='28'>\ud83d\udc5f</text><text x='130' y='65' text-anchor='middle' font-size='28'>\ud83d\udc5f</text><text x='200' y='60' text-anchor='middle' font-size='18' font-family='Arial' fill='#1d4ed8'>1, 2, 3...</text></svg>","q":"Which definition matches <b>discrete data</b>?","options":["Numerical data that can have any value within a range (e.g. temperature)","Data that can be grouped into categories, often words","Numerical data that can only have certain values, often whole numbers","A pattern found in data"],"answer":2,"explain":"Correct answer: Numerical data that can only have certain values, often whole numbers."},
+{"topic":"B2. Matching: Data Types and Key Terms","obj":"6MD.01","points":100,"graphic":"<svg viewBox='0 0 320 90' xmlns='http://www.w3.org/2000/svg' style='max-width:320px;width:100%;border-radius:12px;background:#f8fafc'><text x='160' y='20' text-anchor='middle' font-size='11' font-family='Arial' fill='#334155'>Continuous data = measured (can be decimals)</text><line x1='40' y1='65' x2='290' y2='65' stroke='#475569' stroke-width='2'/><text x='50' y='82' font-size='10'>0</text><text x='120' y='82' font-size='10'>10</text><text x='200' y='82' font-size='10'>20</text><text x='270' y='82' font-size='10'>30</text><circle cx='165' cy='65' r='5' fill='#ef4444'/><text x='165' y='55' text-anchor='middle' font-size='10' fill='#ef4444'>25.4</text></svg>","q":"Which definition matches <b>continuous data</b>?","options":["Numerical data that can have any value within a range (e.g. temperature)","Numerical data that can only have certain values, often whole numbers","A pattern found in data","Data that can be grouped into categories, often words"],"answer":0,"explain":"Correct answer: Numerical data that can have any value within a range (e.g. temperature)."},
+{"topic":"B2. Matching: Data Types and Key Terms","obj":"6MD.01","points":100,"graphic":"<svg viewBox='0 0 320 90' xmlns='http://www.w3.org/2000/svg' style='max-width:320px;width:100%;border-radius:12px;background:#f8fafc'><text x='160' y='20' text-anchor='middle' font-size='11' font-family='Arial' fill='#334155'>Categorical data = groups/categories</text><rect x='20' y='35' width='80' height='35' rx='8' fill='#fde68a'/><text x='60' y='57' text-anchor='middle' font-size='11' font-family='Arial'>Red</text><rect x='120' y='35' width='80' height='35' rx='8' fill='#bfdbfe'/><text x='160' y='57' text-anchor='middle' font-size='11' font-family='Arial'>Blue</text><rect x='220' y='35' width='80' height='35' rx='8' fill='#bbf7d0'/><text x='260' y='57' text-anchor='middle' font-size='11' font-family='Arial'>Green</text></svg>","q":"Which definition matches <b>categorical data</b>?","options":["A pattern found in data","Numerical data that can only have certain values, often whole numbers","Numerical data that can have any value within a range (e.g. temperature)","Data that can be grouped into categories, often words"],"answer":3,"explain":"Correct answer: Data that can be grouped into categories, often words."},
+{"topic":"B2. Matching: Data Types and Key Terms","obj":"6MD.01","points":100,"graphic":null,"q":"Which definition matches <b>trend</b>?","options":["Data that can be grouped into categories, often words","A pattern found in data","Numerical data that can have any value within a range (e.g. temperature)","Collecting data that captures a snapshot of a situation in time"],"answer":1,"explain":"Correct answer: A pattern found in data."},
+{"topic":"B3. Matching: Computing Tools","obj":"6MD.01","points":100,"graphic":null,"q":"Which tool keeps track of data in cells so it can be sorted, calculated and charted?","options":["data logger","database","word processor","spreadsheet"],"answer":3,"explain":"Correct answer: spreadsheet."},
+{"topic":"B3. Matching: Computing Tools","obj":"6MD.02","points":100,"graphic":null,"q":"Which tool stores collections of information so records can be searched and added to?","options":["database","form","spreadsheet","data logger"],"answer":0,"explain":"Correct answer: database."},
+{"topic":"B3. Matching: Computing Tools","obj":"6MD.01","points":100,"graphic":null,"q":"Which tool writes up the investigation as a report?","options":["form","word processor","database","spreadsheet"],"answer":1,"explain":"Correct answer: word processor."},
+{"topic":"B3. Matching: Computing Tools","obj":"6MD.02","points":100,"graphic":null,"q":"Which tool asks the questions and captures each answer as data?","options":["data logger","spreadsheet","form","database"],"answer":2,"explain":"Correct answer: form."},
+{"topic":"B3. Matching: Computing Tools","obj":"6MD.01","points":100,"graphic":null,"q":"Which tool records data automatically from a sensor, with no human input?","options":["data logger","spreadsheet","form","database"],"answer":0,"explain":"Correct answer: data logger."},
+{"topic":"E1. Data Detective: Name the Data Type","obj":"6MD.01","points":100,"graphic":null,"q":"What is the temperature at noon?","options":["Discrete","Continuous","Categorical"],"answer":1,"explain":"Correct answer: Continuous."},
+{"topic":"E1. Data Detective: Name the Data Type","obj":"6MD.01","points":100,"graphic":null,"q":"What is your shoe size?","options":["Discrete","Continuous","Categorical"],"answer":0,"explain":"Correct answer: Discrete."},
+{"topic":"E1. Data Detective: Name the Data Type","obj":"6MD.01","points":100,"graphic":null,"q":"How long does it take you to run 100 m?","options":["Continuous","Categorical","Discrete"],"answer":0,"explain":"Correct answer: Continuous."},
+{"topic":"E1. Data Detective: Name the Data Type","obj":"6MD.01","points":100,"graphic":null,"q":"What is your favourite colour?","options":["Categorical","Continuous","Discrete"],"answer":0,"explain":"Correct answer: Categorical."},
+{"topic":"E1. Data Detective: Name the Data Type","obj":"6MD.01","points":100,"graphic":null,"q":"How many people live in your house?","options":["Continuous","Discrete","Categorical"],"answer":1,"explain":"Correct answer: Discrete."},
+{"topic":"E2. Data Detective: Choose the Best Tool","obj":"6MD.01","points":100,"graphic":null,"q":"Asking classmates about their favourite food - which tool is best?","options":["data logger","form","database","spreadsheet"],"answer":1,"explain":"Correct answer: form."},
+{"topic":"E2. Data Detective: Choose the Best Tool","obj":"6MD.01","points":100,"graphic":null,"q":"Writing up your investigation as a report - which tool is best?","options":["document tool","database","spreadsheet","data logger"],"answer":0,"explain":"Correct answer: document tool."},
+{"topic":"E2. Data Detective: Choose the Best Tool","obj":"6MD.01","points":100,"graphic":null,"q":"Keeping everyone's test scores so you can calculate averages and sort them - which tool is best?","options":["database","data logger","spreadsheet","form"],"answer":2,"explain":"Correct answer: spreadsheet."},
+{"topic":"E2. Data Detective: Choose the Best Tool","obj":"6MD.01","points":100,"graphic":null,"q":"Recording the temperature in the classroom every hour for a week - which tool is best?","options":["form","database","spreadsheet","data logger"],"answer":3,"explain":"Correct answer: data logger."},
+{"topic":"E2. Data Detective: Choose the Best Tool","obj":"6MD.01","points":100,"graphic":null,"q":"Storing records of all the students in the school so you can search for a name - which tool is best?","options":["database","spreadsheet","data logger","form"],"answer":0,"explain":"Correct answer: database."},
+{"topic":"True or False","obj":"6MD.01","points":100,"graphic":null,"q":"A data logger records data automatically from a sensor, with no human input.","options":["True","False"],"answer":0,"explain":"Correct answer: True."},
+{"topic":"True or False","obj":"6MD.01","points":100,"graphic":null,"q":"Shoe size is continuous data because it can take any value within a range.","options":["True","False"],"answer":1,"explain":"Correct answer: False."},
+{"topic":"True or False","obj":"6MD.01","points":100,"graphic":null,"q":"The temperature at noon is an example of continuous data.","options":["True","False"],"answer":0,"explain":"Correct answer: True."},
+{"topic":"True or False","obj":"6MD.01","points":100,"graphic":null,"q":"In a fair investigation you should change several things at once so that you finish more quickly.","options":["True","False"],"answer":1,"explain":"Correct answer: False."},
+{"topic":"True or False","obj":"6MD.02","points":100,"graphic":null,"q":"Multiple choice questions can be marked automatically, while open text questions must be read by a person.","options":["True","False"],"answer":0,"explain":"Correct answer: True."},
+{"topic":"True or False","obj":"6MD.02","points":100,"graphic":null,"q":"A statistical investigation begins by collecting as much data as possible before asking any question.","options":["True","False"],"answer":1,"explain":"Correct answer: False."},
+{"topic":"True or False","obj":"6MD.02","points":100,"graphic":null,"q":"When capturing continuous data such as the temperature every hour for a week, a data logger is a better tool than a form.","options":["True","False"],"answer":0,"explain":"Correct answer: True."}
+];
+/* ---------- STATE ---------- */
+let state = { idx:0, score:0, streak:0, correct:0, wrong:0, answered:false, name:"Student", order:[], answers:[] };
+
+/* ---------- HELPERS ---------- */
+const $ = id => document.getElementById(id);
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+function makeConfetti(){
+  const box = $('confetti'); box.innerHTML='';
+  const colors = ['#f43f5e','#3b82f6','#f59e0b','#22c55e','#a78bfa','#ec4899'];
+  for(let i=0;i<60;i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random()*100 + 'vw';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDuration = (1.8 + Math.random()*1.8) + 's';
+    p.style.animationDelay = (Math.random()*0.3) + 's';
+    p.style.width = (8+Math.random()*8)+'px';
+    p.style.height = (10+Math.random()*10)+'px';
+    box.appendChild(p);
+  }
+  setTimeout(()=>{ box.innerHTML=''; }, 3500);
+}
+
+/* ---------- SCREENS ---------- */
+function showScreen(id){
+  ['screen-start','screen-quiz','screen-result'].forEach(s=>$(s).classList.add('hidden'));
+  $(id).classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- QUIZ ---------- */
+function startQuiz(){
+  const name = $('playerName').value.trim();
+  state = { idx:0, score:0, streak:0, correct:0, wrong:0, answered:false, name: name || 'Student', order: shuffle(QUESTIONS.map((_,i)=>i)), answers:[] };
+  $('hudName').textContent = state.name;
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[state.order[state.idx]];
+  state.answered = false;
+  $('qCount').textContent = `Question ${state.idx+1} / ${state.order.length}`;
+  $('qPointsLabel').textContent = `${q.points} points`;
+  $('qTopic').textContent = q.topic;
+  $('qObj').textContent = q.obj;
+  $('qText').innerHTML = q.q.replace(/\n/g,'<br>');
+  $('qHint').textContent = q.options.length === 2 ? 'Choose True or False.' : 'Choose the best answer.';
+  const g = $('qGraphic');
+  if (q.graphic) { g.innerHTML = q.graphic; g.style.display = ''; }
+  else { g.innerHTML = ''; g.style.display = 'none'; }
+  $('feedback').className = 'feedback';
+  $('feedback').classList.remove('show');
+  $('btnNext').classList.add('hidden');
+  $('qWhy').textContent = '';
+  $('hudScore').textContent = state.score;
+  $('hudStreak').textContent = state.streak;
+  const pct = (state.idx / state.order.length) * 100;
+  $('progressBar').style.width = pct + '%';
+
+  // build shuffled options with answer mapping
+  const opts = q.options.map((text, i)=>({text, correct: i === q.answer}));
+  // shuffle but keep stable for true/false
+  const shuffled = q.options.length === 2 ? opts : shuffle(opts);
+  state.currentOptions = shuffled;
+
+  const ansBox = $('answers');
+  ansBox.innerHTML = '';
+  const shapes = ['▲','◆','●','■'];
+  shuffled.forEach((opt, i)=>{
+    const btn = document.createElement('button');
+    btn.className = `ans a${i % 4}`;
+    btn.innerHTML = `<span>${escapeHtml(opt.text)}</span><span class="shape">${shapes[i%4]}</span>`;
+    btn.onclick = ()=> selectAnswer(i);
+    ansBox.appendChild(btn);
+  });
+}
+
+function selectAnswer(i){
+  if(state.answered) return;
+  state.answered = true;
+  const q = QUESTIONS[state.order[state.idx]];
+  const chosen = state.currentOptions[i];
+  const buttons = Array.from(document.querySelectorAll('.ans'));
+  buttons.forEach((b, idx)=>{
+    b.disabled = true;
+    if(state.currentOptions[idx].correct) b.classList.add('correct');
+    else if(idx === i) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+
+  const fb = $('feedback');
+  const fbTitle = $('fbTitle');
+  const fbText = $('fbText');
+  let earned = 0;
+  if(chosen.correct){
+    state.streak += 1;
+    state.correct += 1;
+    const bonus = state.streak >= 3 ? 50 : (state.streak === 2 ? 20 : 0);
+    earned = q.points + bonus;
+    state.score += earned;
+    fb.className = 'feedback good show';
+    fbTitle.textContent = bonus > 0 ? `✅ Correct! +${earned} points (streak bonus!)` : `✅ Correct! +${earned} points`;
+    fbText.textContent = q.explain;
+    makeConfetti();
+  } else {
+    state.streak = 0;
+    state.wrong += 1;
+    fb.className = 'feedback bad show';
+    fbTitle.textContent = '❌ Not quite.';
+    const correctOpt = state.currentOptions.find(o=>o.correct);
+    fbText.textContent = `Correct answer: ${correctOpt.text}. ${q.explain}`;
+  }
+
+  state.answers.push({
+    q: q.q, chosen: chosen.text, correct: state.currentOptions.find(o=>o.correct).text,
+    ok: chosen.correct, explain: q.explain, topic: q.topic
+  });
+
+  $('hudScore').textContent = state.score;
+  $('hudStreak').textContent = state.streak;
+  $('qWhy').textContent = `Topic: ${q.topic} • ${q.obj}`;
+  $('btnNext').classList.remove('hidden');
+  $('btnNext').textContent = (state.idx === state.order.length - 1) ? 'See Results →' : 'Next Question →';
+}
+
+function nextQuestion(){
+  if(state.idx < state.order.length - 1){
+    state.idx++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function showResults(){
+  showScreen('screen-result');
+  $('progressBar').style.width = '100%';
+  const total = state.order.length;
+  const pct = Math.round((state.correct/total)*100);
+  $('resName').textContent = state.name;
+  $('resScore').textContent = state.score;
+  $('resCorrect').textContent = state.correct;
+  $('resWrong').textContent = state.wrong;
+  $('resPercent').textContent = pct + '%';
+  let msg = '';
+  if(pct === 100) msg = "Perfect score! You're a Data Master! 🏆";
+  else if(pct >= 80) msg = "Excellent work! You really understand managing data. 🌟";
+  else if(pct >= 60) msg = "Good job! A little more practice and you'll be a data expert. 👍";
+  else msg = "Keep practicing! Review the answers below and try again. 💪";
+  $('resMsg').textContent = msg;
+  $('reviewBox').classList.add('hidden');
+  $('btnReview').textContent = 'Show Review';
+  renderReview();
+  if(pct >= 80) makeConfetti();
+}
+
+function renderReview(){
+  const box = $('reviewBox');
+  box.innerHTML = '<h3 style="margin:10px 0 6px;color:#4c1d95">Answer Review</h3>';
+  state.answers.forEach((a, i)=>{
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    div.innerHTML = `
+      <div class="q">${i+1}. ${escapeHtml(a.q)}</div>
+      <div class="a ${a.ok ? 'ok':'no'}">${a.ok ? '✅ Correct' : '❌ Your answer: ' + escapeHtml(a.chosen)}</div>
+      ${!a.ok ? `<div class="a ok">Correct answer: ${escapeHtml(a.correct)}</div>` : ''}
+      <div class="a muted" style="margin-top:4px">${escapeHtml(a.explain)}</div>
+      <div class="mini" style="margin-top:4px">${escapeHtml(a.topic)}</div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function toggleReview(){
+  const box = $('reviewBox');
+  const showing = !box.classList.contains('hidden');
+  box.classList.toggle('hidden');
+  $('btnReview').textContent = showing ? 'Show Review' : 'Hide Review';
+}
+
+/* ---------- WIRE UP ---------- */
+$('btnStart').addEventListener('click', startQuiz);
+$('playerName').addEventListener('keydown', (e)=>{ if(e.key==='Enter') startQuiz(); });
+$('btnNext').addEventListener('click', nextQuestion);
+$('btnRetry').addEventListener('click', startQuiz);
+$('btnReview').addEventListener('click', toggleReview);
+</script>
+</body>
+</html>
